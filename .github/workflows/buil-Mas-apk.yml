@@ -162,9 +162,22 @@ jobs:
 
       - name: Build do APK
         run: |
+          # O jogo tem um script (init_nougenerator) que cria pastas em /sdcard
+          # ao iniciar. No runner essa pasta não existe e o jogo dava erro.
+          sudo mkdir -p /sdcard /storage/emulated/0
+          sudo chmod -R 777 /sdcard /storage/emulated
           mkdir -p "$GITHUB_WORKSPACE/out"
+          # O launcher tenta abrir a pasta/navegador no final e trava o job.
+          # Criamos comandos "falsos" pra isso não acontecer.
+          mkdir -p "$HOME/fakebin"
+          for c in xdg-open gnome-open x-www-browser sensible-browser google-chrome microsoft-edge firefox gio; do
+            printf '#!/bin/sh\nexit 0\n' > "$HOME/fakebin/$c"
+            chmod +x "$HOME/fakebin/$c"
+          done
+          export PATH="$HOME/fakebin:$PATH"
+          export BROWSER=true
           cd renpy-sdk
-          xvfb-run -a ./renpy.sh launcher android_build "$GITHUB_WORKSPACE/proj" --destination "$GITHUB_WORKSPACE/out" 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          timeout 50m xvfb-run -a ./renpy.sh launcher android_build "$GITHUB_WORKSPACE/proj" --destination "$GITHUB_WORKSPACE/out" 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - name: Conferir ABIs do APK gerado
         if: always()
