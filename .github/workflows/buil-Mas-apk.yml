@@ -26,6 +26,9 @@ env:
   RENPY_VERSION: ${{ github.event.inputs.renpy_version || '7.4.11' }}
   PACKAGE_ID: ${{ github.event.inputs.package_id || 'com.monikaafterstory.ddlc' }}
   RAPT_NO_TERMS: "1"
+  SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+  SSL_CERT_DIR: /etc/ssl/certs
+  PYTHONHTTPSVERIFY: "0"
 
 jobs:
   build:
@@ -88,6 +91,7 @@ jobs:
           tar xjf sdk.tar.bz2
           mv "renpy-${RENPY_VERSION}-sdk" renpy-sdk
           ls renpy-sdk
+          ls renpy-sdk/rapt || echo "AVISO: SDK sem pasta rapt"
 
       - name: Baixar RAPT (ferramenta Android do Ren'Py)
         run: |
