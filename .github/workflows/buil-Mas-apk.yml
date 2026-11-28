@@ -117,8 +117,11 @@ jobs:
 
       - name: Chaves de assinatura
         run: |
-          keytool -genkey -v -keystore renpy-sdk/rapt/android.keystore \
-            -alias android -keyalg RSA -keysize 2048 -validity 10000 \
+          set -x
+          ls -la renpy-sdk/rapt | head -50
+          rm -f renpy-sdk/rapt/android.keystore renpy-sdk/rapt/bundle.keystore proj/android.keystore
+          keytool -genkeypair -noprompt -v -keystore renpy-sdk/rapt/android.keystore \
+            -storetype JKS -alias android -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass android -keypass android \
             -dname "CN=MAS Port, OU=Dev, O=Dev, L=BR, ST=BR, C=BR"
           cp renpy-sdk/rapt/android.keystore proj/android.keystore
