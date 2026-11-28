@@ -162,13 +162,14 @@ jobs:
 
       - name: Build do APK
         run: |
+          mkdir -p "$GITHUB_WORKSPACE/out"
           cd renpy-sdk
-          xvfb-run -a ./renpy.sh launcher android_build "$GITHUB_WORKSPACE/proj" assembleRelease 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          xvfb-run -a ./renpy.sh launcher android_build "$GITHUB_WORKSPACE/proj" --destination "$GITHUB_WORKSPACE/out" 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - name: Conferir ABIs do APK gerado
         if: always()
         run: |
-          find renpy-sdk/rapt -name "*.apk" -print | tee apks.txt
+          find renpy-sdk/rapt out -name "*.apk" -print | tee apks.txt
           for a in $(cat apks.txt); do
             echo "== $a"
             unzip -l "$a" | grep -E "lib/" | awk '{print $4}' | cut -d/ -f2 | sort -u
@@ -180,6 +181,7 @@ jobs:
         with:
           name: MAS-apk
           path: |
+            out/*.apk
             renpy-sdk/rapt/bin/*.apk
             build.log
           if-no-files-found: warn
